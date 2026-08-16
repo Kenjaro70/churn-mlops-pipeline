@@ -15,7 +15,7 @@ def main():
     df = pd.read_csv(ROOT / "data" / "churn.csv")
     sample = (
         df.groupby("Exited", group_keys=False)
-        .apply(lambda g: g.sample(frac=1500 / len(df), random_state=42))
+        .sample(frac=1500 / len(df), random_state=42)
         .sort_values("RowNumber")
         .reset_index(drop=True)
     )
