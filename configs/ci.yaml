@@ -1,6 +1,7 @@
-﻿# Configuration used by the GitHub Actions training job.
-# CI has no access to the DVC remote (it is local to the development
-# machine), so it trains on the committed 1,500-row sample instead.
+﻿# Sample-data configuration: trains on the committed 1,500-row sample,
+# for environments without access to the DVC remote. (CI itself now
+# pulls the full dataset from the public HTTPS remote and uses
+# configs/config.yaml.)
 
 data:
   raw_path: data/sample/churn_sample.csv

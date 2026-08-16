@@ -23,6 +23,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Pull dataset from DVC remote
+        run: dvc pull
+
       - name: Run pytest
         run: pytest tests/ -v
 
@@ -43,11 +46,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # The DVC remote lives on the development machine, so CI trains on
-      # the committed 1,500-row sample. src.train exits non-zero if the
-      # model misses the thresholds in configs/ci.yaml, failing the job.
+      - name: Pull dataset from DVC remote
+        run: dvc pull
+
+      # src.train exits non-zero if the model misses the thresholds in
+      # the config, which fails this job -- the CI performance gate.
       - name: Train and check thresholds
-        run: python -m src.train --config configs/ci.yaml
+        run: python -m src.train --config configs/config.yaml
 
       - name: Upload model artifact
         uses: actions/upload-artifact@v4

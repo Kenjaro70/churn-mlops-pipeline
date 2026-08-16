@@ -59,24 +59,26 @@ pip install -r requirements.txt
 
 ### Getting the data (DVC)
 
-The training dataset is tracked by DVC with a **local remote**
-(`~/dvc-remotes/churn-mlops`), so `dvc pull` works on the development
-machine:
+The training dataset is DVC-tracked. The default remote (`storage`) is a
+**read-only HTTPS remote** backed by a public GitHub repo
+([churn-mlops-dvc-storage](https://github.com/Kenjaro70/churn-mlops-dvc-storage))
+served through `raw.githubusercontent.com`, so this works from any fresh
+clone with no credentials:
 
 ```bash
 dvc pull
 ```
 
-On a machine without access to that remote (e.g., a fresh grader clone),
-use the committed 1,500-row sample instead — every entry point accepts a
-config, and `configs/ci.yaml` points at the sample:
+`verify = true` is set on the remote, so DVC re-hashes downloads and
+rejects corrupted content. There is also a second remote,
+`localremote`, pointing at the development machine's push target
+(`~/dvc-remotes/churn-mlops`, which is the working copy of the storage
+repo). Publishing a new data version is:
+`dvc push -r localremote`, then commit + push in the storage repo.
 
-```bash
-python -m src.train --config configs/ci.yaml
-```
-
-The test suite automatically falls back to the sample when
-`data/churn.csv` is absent.
+The committed 1,500-row sample (`data/sample/churn_sample.csv`) remains
+as a belt-and-braces fallback: CI trains on it (`configs/ci.yaml`), and
+the test suite falls back to it when `data/churn.csv` is absent.
 
 ## Running training
 
@@ -129,10 +131,13 @@ model and check output shape plus minimum performance.
 
 `.github/workflows/ci.yml` runs on every push / PR to `main`:
 
-1. **test** — install pinned dependencies, run the full pytest suite.
-2. **train** (needs `test`) — run `src.train` with `configs/ci.yaml`
-   on the committed sample; the run fails if metrics fall below the
-   thresholds. The trained model is uploaded as a build artifact.
+1. **test** — install pinned dependencies, `dvc pull` the dataset from
+   the public HTTPS remote, run the full pytest suite.
+2. **train** (needs `test`) — `dvc pull`, then run `src.train` with
+   `configs/config.yaml` on the full dataset; the job fails if metrics
+   fall below the thresholds. The trained model is uploaded as a build
+   artifact. (`configs/ci.yaml` remains as a sample-data config for
+   running without the remote.)
 
 ## Drift monitoring
 

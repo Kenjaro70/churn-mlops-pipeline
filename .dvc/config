@@ -1,4 +1,7 @@
 [core]
-    remote = localremote
+    remote = storage
 ['remote "localremote"']
     url = C:\Users\kenmr\dvc-remotes\churn-mlops
+['remote "storage"']
+    url = https://raw.githubusercontent.com/Kenjaro70/churn-mlops-dvc-storage/main
+    verify = true
