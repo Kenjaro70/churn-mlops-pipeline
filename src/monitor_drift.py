@@ -70,7 +70,9 @@ def build_datasets(config):
 def run_drift_report(reference, production, report_path):
     """Run Evidently drift detection and return (per_column, drift_share).
 
-    per_column is a dict {column: {"drifted": bool, "score": float}}.
+    per_column maps column -> {"drifted", "score", "method", "threshold"}.
+    Evidently picks a statistical test per column; for p-value tests drift
+    means score < threshold, for distance metrics score > threshold.
     """
     from evidently import Report
     from evidently.presets import DataDriftPreset
@@ -82,37 +84,28 @@ def run_drift_report(reference, production, report_path):
     report_path.parent.mkdir(parents=True, exist_ok=True)
     snapshot.save_html(str(report_path))
 
-    result = snapshot.dict()
     per_column = {}
     drift_share = None
-    for metric in result.get("metrics", []):
-        metric_id = str(metric.get("metric_id", ""))
+    for metric in snapshot.dict().get("metrics", []):
+        name = str(metric.get("metric_name", ""))
+        config = metric.get("config", {})
         value = metric.get("value")
-        if metric_id.startswith("DriftedColumnsCount"):
+        if name.startswith("DriftedColumnsCount"):
             drift_share = float(value["share"])
-        elif metric_id.startswith("ValueDrift"):
-            column = metric_id.split("column=")[-1].rstrip(")")
-            per_column[column] = {"score": float(value)}
-
-    # Evidently's dict output exposes per-column drift scores but the
-    # drifted/not-drifted verdict lives in the widget payloads; recover it
-    # from the DataDriftTable widget so the console summary matches the
-    # HTML report.
-    drifted_columns = _extract_drifted_columns(snapshot)
-    for column in per_column:
-        per_column[column]["drifted"] = column in drifted_columns
+        elif name.startswith("ValueDrift"):
+            method = str(config.get("method", ""))
+            threshold = float(config.get("threshold", 0.05))
+            score = float(value)
+            drifted = (
+                score < threshold if "p_value" in method else score > threshold
+            )
+            per_column[config.get("column", name)] = {
+                "drifted": drifted,
+                "score": score,
+                "method": method,
+                "threshold": threshold,
+            }
     return per_column, drift_share
-
-
-def _extract_drifted_columns(snapshot):
-    """Pull the set of columns Evidently flagged as drifted."""
-    drifted = set()
-    try:
-        for item in snapshot._widgets:  # noqa: SLF001
-            pass
-    except AttributeError:
-        pass
-    return drifted
 
 
 def main():
@@ -136,10 +129,13 @@ def main():
 
     per_column, drift_share = run_drift_report(reference, production, args.report)
 
-    print(f"\nPer-feature drift (score = drift statistic):")
+    print("\nPer-feature drift:")
     for column, info in sorted(per_column.items()):
-        flag = "DRIFTED" if info.get("drifted") else "ok"
-        print(f"  {column:18s} score={info['score']:.4f}  {flag}")
+        flag = "DRIFTED" if info["drifted"] else "ok"
+        print(
+            f"  {column:18s} {flag:8s} score={info['score']:.4f} "
+            f"({info['method']}, threshold={info['threshold']})"
+        )
 
     print(f"\nOverall drift share: {drift_share:.2%}")
     print(f"Threshold:           {args.drift_share_threshold:.2%}")

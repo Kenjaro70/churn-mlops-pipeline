@@ -1,4 +1,4 @@
-# Default training configuration for the bank churn pipeline.
+﻿# Default training configuration for the bank churn pipeline.
 # Every value the training script needs lives here -- no hardcoded settings.
 
 data:
@@ -24,7 +24,7 @@ model:
     random_state: 42
 
 mlflow:
-  tracking_uri: mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: bank-churn
   run_name: rf-default
 

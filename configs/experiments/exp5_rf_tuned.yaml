@@ -1,4 +1,4 @@
-data:
+﻿data:
   raw_path: data/churn.csv
   target: Exited
   test_size: 0.2
@@ -22,7 +22,7 @@ model:
     random_state: 42
 
 mlflow:
-  tracking_uri: mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: bank-churn
   run_name: exp5-rf-tuned
 

@@ -41,8 +41,9 @@ account information (`CreditScore`, `Balance`, `Tenure`, `NumOfProducts`,
 │   ├── compare_experiments.py # query MLflow runs, print the best one
 │   └── monitor_drift.py       # Evidently drift detection, exits 1 on alert
 ├── tests/                     # unit, data validation, and model validation tests
-├── mlruns/                    # MLflow file-based tracking store (committed so
-│                              #   the five experiment runs are inspectable)
+├── mlflow.db                  # MLflow SQLite tracking store (committed so the
+│                              #   experiment runs are inspectable in the UI;
+│                              #   the logged model binaries in mlruns/ are not)
 └── requirements.txt           # pinned dependencies
 ```
 
@@ -107,7 +108,11 @@ Run them all, then compare programmatically:
 python -m src.compare_experiments --experiment bank-churn --metric f1
 ```
 
-Or browse the UI: `mlflow ui` → http://localhost:5000.
+Or browse the UI (tracking lives in the committed SQLite store):
+
+```bash
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
 
 ## Running tests
 

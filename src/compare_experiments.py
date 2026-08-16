@@ -10,7 +10,7 @@ import mlflow
 import pandas as pd
 
 
-def compare(experiment_name, primary_metric, tracking_uri="mlruns"):
+def compare(experiment_name, primary_metric, tracking_uri="sqlite:///mlflow.db"):
     mlflow.set_tracking_uri(tracking_uri)
     runs = mlflow.search_runs(experiment_names=[experiment_name])
     if runs.empty:
@@ -68,7 +68,7 @@ def main():
     parser = argparse.ArgumentParser(description="Compare MLflow runs")
     parser.add_argument("--experiment", default="bank-churn")
     parser.add_argument("--metric", default="f1", help="Primary metric to rank by")
-    parser.add_argument("--tracking-uri", default="mlruns")
+    parser.add_argument("--tracking-uri", default="sqlite:///mlflow.db")
     args = parser.parse_args()
     compare(args.experiment, args.metric, args.tracking_uri)
 

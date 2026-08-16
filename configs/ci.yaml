@@ -1,4 +1,4 @@
-# Configuration used by the GitHub Actions training job.
+﻿# Configuration used by the GitHub Actions training job.
 # CI has no access to the DVC remote (it is local to the development
 # machine), so it trains on the committed 1,500-row sample instead.
 
@@ -25,7 +25,7 @@ model:
     random_state: 42
 
 mlflow:
-  tracking_uri: mlruns
+  tracking_uri: sqlite:///mlflow.db
   experiment_name: bank-churn-ci
   run_name: ci-rf-sample
 
