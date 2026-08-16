@@ -1,0 +1,40 @@
+# Configuration used by the GitHub Actions training job.
+# CI has no access to the DVC remote (it is local to the development
+# machine), so it trains on the committed 1,500-row sample instead.
+
+data:
+  raw_path: data/sample/churn_sample.csv
+  target: Exited
+  test_size: 0.2
+  random_state: 42
+
+preprocessing:
+  drop_columns: [RowNumber, CustomerId, Surname]
+  impute_column: Tenure
+  impute_strategy: median
+  categorical_columns: [Geography, Gender]
+  numeric_columns:
+    [CreditScore, Age, Tenure, Balance, NumOfProducts, EstimatedSalary]
+
+model:
+  type: random_forest
+  params:
+    n_estimators: 200
+    max_depth: 10
+    class_weight: balanced
+    random_state: 42
+
+mlflow:
+  tracking_uri: mlruns
+  experiment_name: bank-churn-ci
+  run_name: ci-rf-sample
+
+# Slightly looser than the full-data thresholds because the sample is
+# smaller, but still strict enough to catch a broken model.
+thresholds:
+  f1: 0.45
+  roc_auc: 0.75
+  accuracy: 0.75
+
+output:
+  model_dir: models

@@ -1,0 +1,38 @@
+# Default training configuration for the bank churn pipeline.
+# Every value the training script needs lives here -- no hardcoded settings.
+
+data:
+  raw_path: data/churn.csv
+  target: Exited
+  test_size: 0.2
+  random_state: 42
+
+preprocessing:
+  drop_columns: [RowNumber, CustomerId, Surname]
+  impute_column: Tenure
+  impute_strategy: median
+  categorical_columns: [Geography, Gender]
+  numeric_columns:
+    [CreditScore, Age, Tenure, Balance, NumOfProducts, EstimatedSalary]
+
+model:
+  type: random_forest # random_forest | logistic_regression | decision_tree
+  params:
+    n_estimators: 200
+    max_depth: 10
+    class_weight: balanced
+    random_state: 42
+
+mlflow:
+  tracking_uri: mlruns
+  experiment_name: bank-churn
+  run_name: rf-default
+
+# Training fails (non-zero exit) if the model misses any of these.
+thresholds:
+  f1: 0.55
+  roc_auc: 0.80
+  accuracy: 0.78
+
+output:
+  model_dir: models
